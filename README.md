@@ -23,9 +23,11 @@ open positions:
   extended is bought, so a rallying window is not surrendered to
   buy-and-hold.
 
-Exits are explicit: take-profit (3.4% washout / 6% rider), 3.0% stop,
-trailing give-back of 1.6% after a 2.6% peak gain, a 28-bar max hold, and a
-crash exit. A crash guard blocks fresh entries while the universe median is
+Exits are explicit: take-profit (3.4% washout / 7% rider, delayed by a
+further 4.5 points while breadth stays healthy so uptrend winners are not
+capped early), 3.0% stop, trailing give-back of 1.4% after a 2.6% peak
+gain, a 24-bar washout / 36-bar rider max hold, and a crash exit. Rider
+entries are sized at 22% of equity (washout 24%) so cash keeps rotating. A crash guard blocks fresh entries while the universe median is
 falling fast, and a pacing guardrail relaxes the washout threshold late in a
 window if too few trades have happened. Lookback thresholds adapt to the
 history actually seen, since the final window starts with no warm-up.
@@ -36,13 +38,13 @@ Parameters were chosen at the centre of a plateau in a dev-grid search
 
 | window | PnL (USDC) | buy-and-hold | margin | trades | max DD |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| dev 136 bars | +833.6 | -901.8 | +1735.3 | 34 | 1.26% |
-| first 72 | +635.0 | -719.7 | +1354.8 | 24 | 1.21% |
-| last 72 | -73.3 | -316.3 | +243.0 | 16 | 2.52% |
-| mirror 136 | +841.8 | +913.2 | -71.4 | 54 | 2.82% |
-| mirror 72 | +676.9 | +689.9 | -13.0 | 32 | 2.82% |
-| rolling 72 (median margin) | — | — | +243 | — | — |
-| dev at 2x fees | +643.9 | — | — | 34 | — |
+| dev 136 bars | +885.0 | -901.8 | +1786.8 | 34 | 1.45% |
+| first 72 | +714.8 | -719.7 | +1434.5 | 24 | 1.08% |
+| last 72 | -73.6 | -316.3 | +242.7 | 16 | 2.52% |
+| mirror 136 | +1088.4 | +913.2 | +175.1 | 48 | 2.81% |
+| mirror 72 | +785.3 | +689.9 | +95.4 | 30 | 2.81% |
+| rolling 72 (median margin) | — | — | +253 | — | — |
+| dev at 2x fees | +696.5 | — | — | 34 | — |
 
 Official kit `grade-local` numbers are recorded in the build notes; the
 simulator is an approximation of the harness fill model.
