@@ -28,8 +28,14 @@ further 4.5 points while breadth stays healthy so uptrend winners are not
 capped early), 3.0% stop, trailing give-back of 1.4% after a 2.6% peak
 gain, a 24-bar washout / 36-bar rider max hold, and a crash exit. Rider
 entries are sized at 22% of equity (washout 24%) so cash keeps rotating. A crash guard blocks fresh entries while the universe median is
-falling fast, and a pacing guardrail relaxes the washout threshold late in a
-window if too few trades have happened. Lookback thresholds adapt to the
+falling fast. The pacing guardrail that keeps the window above the
+8-trade minimum is insurance, not a return sleeve: it fires only late
+(bars 46/52/58 if entries are still below 2/3/4), one 10%-of-equity
+position per bar, only in a symbol not falling faster than the median
+over 3 hours, with its own 2% take-profit / 2% stop / 12-bar max hold;
+if almost nothing has traded by bar 60 it buys the strongest 3-hour
+symbol instead, so flat or slowly falling windows still meet the trade
+minimum at bounded cost. Lookback thresholds adapt to the
 history actually seen, since the final window starts with no warm-up.
 Parameters were chosen at the centre of a plateau in a dev-grid search
 (median of neighbouring parameter sets), not at a single peak.
@@ -40,10 +46,10 @@ Parameters were chosen at the centre of a plateau in a dev-grid search
 | --- | ---: | ---: | ---: | ---: | ---: |
 | dev 136 bars | +885.0 | -901.8 | +1786.8 | 34 | 1.45% |
 | first 72 | +714.8 | -719.7 | +1434.5 | 24 | 1.08% |
-| last 72 | -73.6 | -316.3 | +242.7 | 16 | 2.52% |
+| last 72 | +26.1 | -316.3 | +342.4 | 16 | 0.61% |
 | mirror 136 | +1088.4 | +913.2 | +175.1 | 48 | 2.81% |
 | mirror 72 | +785.3 | +689.9 | +95.4 | 30 | 2.81% |
-| rolling 72 (median margin) | — | — | +253 | — | — |
+| rolling 72 (median / min margin) | — | — | +385 / +11 | — | — |
 | dev at 2x fees | +696.5 | — | — | 34 | — |
 
 Official kit `grade-local` numbers are recorded in the build notes; the
