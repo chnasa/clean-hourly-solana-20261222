@@ -27,7 +27,12 @@ Exits are explicit: take-profit (3.4% washout / 7% rider, delayed by a
 further 4.5 points while breadth stays healthy so uptrend winners are not
 capped early), 3.0% stop, trailing give-back of 1.4% after a 2.6% peak
 gain, a 24-bar washout / 36-bar rider max hold, and a crash exit. Rider
-entries are sized at 22% of equity (washout 24%) so cash keeps rotating. A crash guard blocks fresh entries while the universe median is
+entries are sized at 22.5% of equity (washout 24%) so cash keeps rotating.
+Entries decided on fewer than 10 bars of history — barely half the
+18-hour lookback — are sized at 82% of normal: the signal rests on far
+less information, and the reserved cash lets full-lookback entries a
+few bars later take their full size instead of being starved by the
+opening batch, which materially lifts the rally-window margin. A crash guard blocks fresh entries while the universe median is
 falling fast. The pacing guardrail that keeps the window above the
 8-trade minimum is insurance, not a return sleeve: it fires only late
 (bars 46/52/58 if entries are still below 2/3/4), one 10%-of-equity
@@ -44,13 +49,13 @@ Parameters were chosen at the centre of a plateau in a dev-grid search
 
 | window | PnL (USDC) | buy-and-hold | margin | trades | max DD |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| dev 136 bars | +885.0 | -901.8 | +1786.8 | 34 | 1.45% |
-| first 72 | +714.8 | -719.7 | +1434.5 | 24 | 1.08% |
-| last 72 | +26.1 | -316.3 | +342.4 | 16 | 0.61% |
-| mirror 136 | +1088.4 | +913.2 | +175.1 | 48 | 2.81% |
-| mirror 72 | +785.3 | +689.9 | +95.4 | 30 | 2.81% |
-| rolling 72 (median / min margin) | — | — | +385 / +11 | — | — |
-| dev at 2x fees | +696.5 | — | — | 34 | — |
+| dev 136 bars | +848.6 | -901.8 | +1750.4 | 34 | 1.47% |
+| first 72 | +678.2 | -719.7 | +1397.9 | 24 | 1.11% |
+| last 72 | +26.9 | -316.3 | +343.2 | 16 | 0.61% |
+| mirror 136 | +1203.9 | +913.2 | +290.7 | 48 | 2.71% |
+| mirror 72 | +888.9 | +689.9 | +199.0 | 30 | 2.71% |
+| rolling 72 (median / min margin) | — | — | +385 / +13 | — | — |
+| dev at 2x fees | +673.7 | — | — | 34 | — |
 
 Official kit `grade-local` numbers are recorded in the build notes; the
 simulator is an approximation of the harness fill model.

@@ -20,7 +20,14 @@ strongest symbol by 3h return if almost nothing has traded by bar 60 —
 so a flat or slowly falling window still reaches the trade minimum at
 bounded cost instead of forcing near-cap dip buys into a falling market.
 Lookbacks adapt to the history actually seen (the final window has no
-warm-up): thresholds scale with sqrt(effective/18).
+warm-up): thresholds scale with sqrt(effective/18). Entries taken on
+barely half a lookback of history (the first scored bars) are sized
+down to 82% — the signal is based on far less information, and the
+reserved cash lets full-lookback entries a few bars later take their
+full size instead of being starved by the opening batch. In the
+validation grid this lifts the rally (mirror) margin materially at a
+small dev cost, across a broad plateau of the early-size factor
+(0.78-0.85) and window (9-11 bars), not at a single peak.
 """
 
 import os
@@ -37,8 +44,12 @@ DISL_THR = -0.012        # return minus universe median at/below this
 DROP_THR = -0.040        # close vs 24h high at/below this
 STAB_RET = -0.004        # last bar return must be at/above this
 SIZE = 0.24              # washout fraction of equity per entry (cap 0.25)
-RIDER_SIZE = 0.22        # breadth entries slightly smaller: frees cash so
+RIDER_SIZE = 0.225       # breadth entries slightly smaller: frees cash so
                          # slots keep rotating in a broad uptrend
+EARLY_BARS = 10          # entries decided on fewer bars of history than
+EARLY_MULT = 0.82        # this are sized at this fraction (plateau centre:
+                         # factor 0.78-0.85 x window 9-11 all keep the
+                         # rally margin above the previous design)
 MAX_POS = 5              # a 5th slot lifts the rally window at no dev cost
 TP = 0.034               # washout take-profit
 RIDER_TP = 0.070         # rider take-profit (let a rally run)
@@ -215,6 +226,8 @@ def on_batch(state, batch):
     for _neg_score, sym, sleeve in candidates[:slots]:
         size = (RIDER_SIZE if sleeve == "rider"
                 else PACE_SIZE if sleeve == "pace" else SIZE)
+        if seq < EARLY_BARS:  # barely half a lookback seen: size down,
+            size *= EARLY_MULT  # reserve cash for full-lookback entries
         amount = int(min(size * equity, state.cash - spent - 50_000_000,
                          state.weight_room(sym)))
         if amount < 200_000_000:  # keep entries economically meaningful
